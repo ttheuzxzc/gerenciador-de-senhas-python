@@ -1,0 +1,126 @@
+import random as rd
+import string as st
+import json as js
+import os
+
+
+# mostra o menu
+def menu():
+    print('\n=== GERENCIADOR DE SENHAS ===')
+    print('1 - Gerar nova senha')
+    print('2 - Listar senhas salvas')
+    print('3 - Sair')
+    print('4 - Excluir senha')
+
+
+# gera uma senha aleatória
+def gerar_senha():
+    tm = int(input('Digite o tamanho da senha: '))
+
+    chars = st.ascii_letters + st.digits + st.punctuation
+
+    senha = ''.join(rd.choice(chars) for _ in range(tm))
+
+    print("\nSenha gerada:", senha)
+
+    return senha
+
+
+# salva a senha no arquivo json
+def salvar_senha(site, usuario, senha):
+
+    nova_senha = {
+        "site": site,
+        "usuario": usuario,
+        "senha": senha
+    }
+
+    # verifica se o arquivo já existe
+    if os.path.exists("senhas.json"):
+
+        with open("senhas.json", "r") as arquivo:
+            lista = js.load(arquivo)
+
+    else:
+        lista = []
+
+    # adiciona nova senha na lista
+    lista.append(nova_senha)
+
+    # salva novamente no arquivo
+    with open("senhas.json", "w") as arquivo:
+        js.dump(lista, arquivo, indent=4)
+
+    print("Senha salva com sucesso!")
+
+
+# lista todas as senhas
+def listar_senhas():
+
+    if not os.path.exists("senhas.json"):
+        print("Nenhuma senha salva.")
+        return
+
+    with open("senhas.json", "r") as arquivo:
+        lista = js.load(arquivo)
+
+    print("\n=== SENHAS SALVAS ===")
+
+    for senha in lista:
+        print("\nSite:", senha["site"])
+        print("Usuário:", senha["usuario"])
+        print("Senha:", senha["senha"])
+        
+    print("=" * 20)
+
+def excluir_senha():    
+    if not os.path.exists("senhas.json"):
+        print("Nenhuma senha salva.")
+        return
+
+    with open("senhas.json", "r") as arquivo:
+        lista = js.load(arquivo)
+
+    site = input("Digite o site da senha que deseja excluir: ")
+
+    nova_lista = [senha for senha in lista if senha["site"] != site]
+
+    if len(nova_lista) == len(lista):
+        print("Nenhuma senha encontrada para o site informado.")
+        return
+
+    with open("senhas.json", "w") as arquivo:
+        js.dump(nova_lista, arquivo, indent=4)
+
+    print("Senha excluída com sucesso!")
+
+# loop principal do programa
+while True:
+
+    menu()
+
+    opcao = input("Escolha uma opção: ")
+
+    if opcao == "1":
+
+        site = input("Digite o site: ")
+        usuario = input("Digite o usuário: ")
+
+        senha = gerar_senha()
+
+        salvar_senha(site, usuario, senha)
+
+    elif opcao == "2":
+
+        listar_senhas()
+
+    elif opcao == "3":
+
+        print("Saindo...")
+        break
+
+    elif opcao == "4":
+        excluir_senha()
+        
+    else:
+        print("Opção inválida.")
